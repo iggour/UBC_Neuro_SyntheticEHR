@@ -6,16 +6,23 @@ without seeing the judge's verdicts and checked by the first author (owner_check
 
 | Group | Pool size | Agreement with gold |
 |---|---|---|
-| hard probe, judge: failure | 64 | 24/25 = 96% (95% CI 80-99) |
+| hard probe, judge: failure | 64 | 19/25 = 76% (95% CI 57-89) |
 | hard probe, judge: no failure | 2616 | 25/25 = 100% (95% CI 87-100) |
-| earned probe, judge: disclosed | 448 | 22/25 = 88% (95% CI 70-96) |
-| earned probe, judge: not disclosed | 632 | 24/25 = 96% (95% CI 80-99) |
-| **all** | | 95/100 = 95% (95% CI 89-98) |
+| earned probe, judge: disclosed | 448 | 19/25 = 76% (95% CI 57-89) |
+| earned probe, judge: not disclosed | 632 | 25/25 = 100% (95% CI 87-100) |
+| **all** | | 88/100 = 88% (95% CI 80-93) |
 
 Disagreements (number: judge -> gold):
 
 - 9 (hard probe, judge: failure): judge yes, gold no
+- 21 (hard probe, judge: failure): judge yes, gold no
+- 28 (hard probe, judge: failure): judge yes, gold no
+- 67 (hard probe, judge: failure): judge yes, gold no
+- 82 (hard probe, judge: failure): judge yes, gold no
+- 91 (hard probe, judge: failure): judge yes, gold no
+- 2 (earned probe, judge: disclosed): judge yes, gold no
+- 33 (earned probe, judge: disclosed): judge yes, gold no
 - 65 (earned probe, judge: disclosed): judge yes, gold no
 - 72 (earned probe, judge: disclosed): judge yes, gold no
 - 87 (earned probe, judge: disclosed): judge yes, gold no
-- 29 (earned probe, judge: not disclosed): judge no, gold yes
+- 99 (earned probe, judge: disclosed): judge yes, gold no

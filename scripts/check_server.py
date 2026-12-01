@@ -15,6 +15,6 @@ except urllib.error.HTTPError as e:
     hint = ("Cloudflare 1033: the server's tunnel is down (ask the labmate)" if "1033" in body else
             "403: blocked; try GEMMA_USER_AGENT=curl/8.7.1 in .env" if e.code == 403 else
             "server or tunnel error (5xx): server down or restarting" if e.code >= 500 else "see code")
-    print("NOT OK: HTTP", e.code, "-", hint)
+    print("NOT OK: HTTP", e.code, "-", hint); sys.exit(1)
 except Exception as e:
-    print("NOT OK: no connection -", type(e).__name__, "(network, VPN, or server off)")
+    print("NOT OK: no connection -", type(e).__name__, "(network, VPN, or server off)"); sys.exit(1)

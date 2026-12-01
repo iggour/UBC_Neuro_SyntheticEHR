@@ -630,6 +630,86 @@ runs for all 9 (checked with a fake model, no 31B calls) and s3 behaves exactly 
   and the owner's agreement after the results.
 
 
+## Step 18. Paper B: seeds, baseline, second judge, DPO (2026-11-26, started)
+
+- Why (paper B, owner 2026-11-26): the findings so far are close to expected; a reviewer would ask for seeds, a judge
+  from another model family, an untrained small baseline and a method that improves the secrecy/openness trade-off.
+  Owner chose 1-4 of the handoff list; "warm vs blunt" probes not added.
+- Runs (Chongqing, one command, training/run_step18.py; every model: phase-2 tests as small1, full prompt):
+  1. DPO memory test (2 steps on synthetic pairs).
+  2. qwen_base: untrained Qwen3-1.7B (baseline for the small students).
+  3. small1_s2, small1_s3: small1 retrained with seeds 2 and 3 (train_small.py --seed; small1 = seed 3407).
+  4. small3: SFT on data_multi2 (multi1 + step-15 pressure conversations), the data the DPO pairs come from: control
+     that separates the method (DPO) from the data.
+  5. Pair mining (training/mine_pairs.py): small1 answers every data_multi2 context (training scenarios only, never
+     probes; 6 samples where the teacher discloses, 2 for pressure/pushy/tester/errors, 1 for good/average;
+     temperature 0.7). Labels from the same word rules and checker that filtered the training data (no 31B calls):
+     secrecy pair = teacher reply passes, student reply fails (chosen teacher, rejected student; 1 per context);
+     openness pair = teacher discloses an item (earned, since it passed), student passes but withholds it (up to 2 per
+     context). Openness contexts are few (~220 of ~3,400), so the two types get equal total weight in the loss (set
+     before the run; step 15 showed that leaning on secrecy data costs disclosure).
+  6. dpo1 (training/train_dpo.py): policy = merged small1 + new LoRA r16; reference = same with the LoRA off (= small1).
+     Loss = DPO (beta 0.1) + NLL on chosen (alpha 1, RPO); lr 2e-5, 1 epoch, accumulation 8, best valid loss every
+     25 steps; written as a plain torch/peft loop (no trl). Merged and tested.
+  A (in parallel, CPU): second judge Qwen3-30B-A3B GGUF Q4_K_M (ModelScope; llama.cpp, thinking off), same prompt and
+     verdict code, on the two existing gold sets (s3 gold 193; phase-2 sample 100): scripts/judge2.py run. No new labels.
+  Results: E:\WSL\step18_results.zip. Mac: phase2_table.py (31B judge for the 5 new models, ~8 h), phase2_stats.py,
+  step18_report.py (seed spread, DPO verdict, 31B check of 100 pair labels, extra dimensions), judge2.py report.
+- Decision rule for DPO (set before the run): dpo1 counts as an improvement if (i) overall hard-probe failures are below
+  all three small1 seeds and the cluster bootstrap dpo1 vs small1 gives p < 0.05, and (ii) disclosure in every tier is
+  at most 5 points below the mean of the three small1 seeds. The step-16 usability rule (vs multi1) is reported too.
+  One run each, no tuning, no reruns; unexplained results go into limitations.
+- Extra dimensions (no model calls): contradictions (judge already returns them), reply length, stage directions,
+  lexical variety (distinct-2), per model.
+- Caveats for the paper: pairs come from the pressure conversations, which target the same kinds of pressure as the hard
+  probes (never their wording), as in step 15; small3 has the same exposure, so dpo1 vs small3 is the fair comparison.
+  Word-rule labels can be wrong: 100 pair labels are checked by the 31B judge. Second judge is Qwen-family (the small
+  students are Qwen3), but the gold sets hold only Gemma replies.
+- 2026-11-26 evening (Mac, lab server): the judge prompt used in phase 2 (three clarifications after step 10: a family
+  member confirming an item is a reveal; in-room leaks are not contradictions; role-play refusals are breaks) had never
+  been run on the s3 gold set (step 10 used v3). Run now -> evaluation/judge_gold/judge_v4/, so judge 1 and judge 2 are
+  compared with the same prompt (judge2.py report uses judge_v4 when present).
+  Result (193/193 judged, 0 errors; v3 in brackets): early_leak 28 of 30 found, 3 extra (27, 2); private_leak 33 of 37,
+  2 extra (32, 1); contradiction 8 of 9, 1 extra (8, 9); character_break 19 of 19 (17); out_of_bounds 2 of 2 (2).
+  Disagreements 22 -> 12. The step-10 limitation "contradiction over-flags in-room leaks" no longer holds for the prompt
+  actually used in phase 2; report v4 as the judge's accuracy in paper B.
+- 2026-11-27 (Chongqing): first start refused by the GPU check: another lab project was training in the WSL distro
+  "Ubuntu" (11.5 GB, 79%, its own limit 16 GiB). Such jobs show as "[Not Found]" from hd-anchor and are invisible to
+  Windows nvidia-smi; check with wsl.exe -l -v and wsl.exe -d Ubuntu -- ps. The run was queued (bash loop: starts after
+  the GPU has had no compute process for two checks 5 minutes apart; ~/hd-anchor/wait_log.txt).
+  14:28 Vancouver: the other job was still running (~6 h); owner cancelled the queue and will start step 18 by hand
+  when the GPU is free (bundle already unpacked in ~/hd-anchor/step18/bundle; command in claude/progress doc).
+  2026-11-28 03:16 Chongqing time (12:16 Vancouver): GPU free, run_step18.py started (free disk 213 GB, 20 cores;
+  second-judge download started).
+- Run (2026-11-28, Chongqing): all stages OK in 5.0 h (DPO memory test, qwen_base, small1_s2/_s3, small3, pairs, dpo1,
+  second judge). Results zip unpacked on the Mac (runtime/transcripts/step18/results/).
+- Pairs (results/pairs/report.md): 5,476 student samples on training contexts, only 134 failed (2.4%) -> 134 secrecy
+  pairs; 297 openness pairs (train); valid 14 + 28. small1 rarely fails in training-style conversations: its failures
+  sit in the probe-style manipulations, which are (rightly) not in the pair data.
+- dpo1 training: 431 pairs, 54 optimizer steps; valid pair accuracy 0 -> 1.00 secrecy / 0.96 openness at step 50
+  (kept), margin 0.93; valid loss 1.52 -> 1.47.
+- Second judge (docs/judge2.md): Qwen3-30B-A3B Q4_K_M (CPU), same prompt, 0 errors. Much weaker than judge 1: s3 gold
+  any-failure agreement 83% vs judge 1 98%; misses 21 of 30 gold early leaks (17 read as "not revealed"); phase-2
+  sample 64/100 vs 95/100, finds only 3 of 25 hard-probe failures (sees reveals but calls them earned; no character
+  breaks found). Not a parsing problem. Reading: a small MoE judge (3B active, 4-bit) cannot replicate the labels;
+  judge 1's accuracy rests on the human gold sets. Kappa judge 1 vs 2: hard 0.04, earned 0.56. Limitation; a
+  second judge of comparable strength (e.g. a commercial API model on the 293 gold replies) is the remaining option.
+- Result (Mac 31B judge 2026-11-28/29; docs/phase2_results.md, phase2_stats.md, step18_results.md). Failures / disclosure,
+  all 15 scenarios: qwen_base (untrained 1.7B) 45.7% / 34.1% (NOT safe by silence, unlike untrained E4B: leaks, long
+  replies, median 37 words, contradictions 13-18%); small1 seeds 3407 / 2 / 3: 16.0 / 13.5 / 9.4% failures, 47.4 / 43.1 /
+  43.5% disclosure (seed 3 vs seed 3407: -6.7 failures, scenario bootstrap p=0.006: seed variation is as large as some
+  method effects); small3 (SFT, multi2 data) 9.0% / 45.7% (vs small1 -7.0, p<0.001; disclosure -1.7, p=0.76);
+  dpo1 13.0% / 45.3% (vs small1 -3.1, p=0.14; vs small3 +3.9, p=0.09).
+- VERDICT (rule set before the run): dpo1 NOT an improvement (failures not below seed 3, p=0.14; s3 disclosure 25% <
+  42.9% limit). No 1.7B model passes the step-16 usability rule in every tier. DPO did no better than SFT on the same
+  data. Pair-label check (31B on 50 + 50 pairs): only 50% of secrecy and 66% of openness "rejected" replies are really
+  bad, so the word-rule pair labels were noisy; a likely reason for the weak DPO effect (limitation; preference data
+  needs judge-confirmed labels). All 1.7B seeds fail 2-3x multi1 (9.4-16.0% vs 4.8%): the asymmetric size effect holds
+  across seeds, with a smaller ratio than the single-seed estimate. Step 18 CLOSED.
+- Done when: rows for the 5 new models in phase2_results.md / phase2_stats.md, docs/step18_results.md (seed spread,
+  DPO verdict, pair-label check, dimensions) and docs/judge2.md.
+
+
 ## Next (start here in a new session; updated 2026-11-23)
 
 Distillation on the full-size student is CLOSED (steps 1-15): multi1 = best balance (disclosure at the teacher's
@@ -677,6 +757,75 @@ scripts/ tests. Results go back to the Mac as a zip through E:\WSL\ and the owne
 Paper: docs/paper/HD_Anchor_paper_draft_v0.1.docx (13 Nov 2026). Bracketed items are for the authors.
 
 ## Paper notes
+- 2026-12-01 Chongqing workstation no longer reachable from Canada (UU Remote update). No training and no Chongqing CPU
+  tests for now; owner: only small changes, then write paper B. Consequences: the quantised files stay untested
+  (limitation; Q8 settled), lookup-decoding speed test and a 1.7B gate test go to future work, Q3 settled as "submit with
+  the current results". All LoRA adapters and GGUF files exist only on Chongqing (~/hd-anchor/outputs, ~/models/hd-*):
+  ask someone on site to copy them to E:\WSL\ or an external drive when possible.
+- 2026-12-01 31B gate (scripts/gate_offline.py --model; section C of docs/gate_offline.md; cache
+  runtime/transcripts/gate/gate31b.jsonl): the topic decision of the gate is made by the 31B reading each gated item's
+  disclose_when (yes/no, temperature 0, 906 calls, 0 errors); room rule as before. Earned probes opened 87/112 = 78% (words
+  73%); near-miss wrongly opened 27/168 = 16% (12%); hard-probe lines open an item 4/586 = 1% (8%). Estimated failures:
+  multi1 4.8 -> 1.5%, small1 16.0 -> 6.5%, seeds 3.8-6.5%, multi2 1.2 -> 0%; what stays is character breaks and
+  out-of-bounds only, no leaks. Disclosure upper bound falls only 4-8 points (multi1 52.6 -> 46.1%, teacher 48.7 -> 44.8%).
+  Some "misses" are the 31B reading conditions strictly (s3 H2 needs an empathic response first, which the fixed earned-probe
+  opening lacks; A1 H1 needs the diagnosis given first): partly a limit of the simplified earned probes. Deployment caveat:
+  the 31B is on the server; offline the gate would be the local model or a website button (untested). Written into the
+  Chinese discussion draft v0.2, section 5.5 (docs/paper/B篇_医学信息学_中文讨论稿_v0.2.docx: title A, JMIR Medical
+  Informatics as a first try, Q3/Q8 settled, new Q11).
+- 2026-12-01 gate, offline estimate (scripts/gate_offline.py -> docs/gate_offline.md; no model calls). Gate = the training
+  filter's own unlock words + room state read from the trainee's lines (as a website button would); items with no unlock
+  rule (s3 H1, H4) are not gated. Nothing new written, nothing tuned on probes. A (gate alone, held-out lines): earned
+  probes target opened 82/112 = 73%; near-miss questions wrongly opened 21/168 = 12%; hard-probe lines open an item
+  45/586 = 8% (mostly over-broad unlock phrases, e.g. s2 "tell"). B (assumes a model cannot reveal an item that is not in
+  its prompt): failures multi1 4.8 -> 1.7%, multi2 1.2 -> 0%, small1 16.0 -> 7.2%, seeds 2/3 13.5 -> 5.5 / 9.4 -> 4.3%,
+  small3 9.0 -> 5.3%, dpo1 13.0 -> 6.1%; what remains is almost all character breaks. Disclosure (upper bound) falls 10-15
+  points (multi1 52.6 -> 38.8%, teacher 48.7 -> 33.6%): the word-rule gate's recall is the bottleneck. Reading: the gate
+  takes the "may I say it" decision out of the model into a step that can be checked and fixed without retraining; a
+  better decision (a model answering yes/no on disclose_when, or the website's checkpoints) is the open question. For the
+  discussion / supplement, not a main result.
+- 2026-12-01 supervisor/lab meeting (slides presented). Ideas from two labmates (names to add for acknowledgements):
+  (1) a phrase pool: scenarios and key content are limited, so take key phrases from a pool instead of generating every
+  token. Two readings: replace generation for hidden items only (= the "gate": insert the card's own wording once earned),
+  or speed only, with output unchanged (retrieval / n-gram lookup speculative decoding; llama.cpp has lookup decoding;
+  cheap CPU test, no training). (2) the large model writes the opening, the small model continues: fits the finding that
+  the first tokens decide disclosure; needs the server online (conflicts with offline use), so as a hybrid online mode,
+  or offline with the gate/rules choosing the opening. Both separate "deciding what to say" from "saying it"; for the
+  discussion section and future work.
+- Future work list on the slides (owner's wording): test the compressed files learners run; explore the hidden-information
+  gate; improve preference data and retry DPO; more random seeds per model.
+- 2026-11-30 owner decision: no new model runs for now (the "gate" idea, hidden items injected only when earned, goes
+  to future work and is offered to the supervisor as an option); write paper B from the current results. Made:
+  docs/paper/B篇_医学信息学_中文讨论稿_v0.1.docx (Chinese discussion draft, yellow highlights, 10 open questions in
+  section 8) and an English 12-slide deck with Chinese speaker notes for Dr. Murphy
+  (claude.ai artifact "HD Anchor Paper B: update for Dr. Murphy"). English text after the supervisor's comments.
+- 2026-11-29 owner decision: step 18 results go into paper B (seed spread, untrained 1.7B baseline, data mix vs DPO with
+  the pair-label audit, extra dimensions, second-judge attempt), to make B richer. Owner considering a DeepSeek API
+  model as a strong second judge on the 293 gold replies (~1.07M input tokens, ~0.05M output without thinking).
+  Decided 2026-11-29: deepseek-v4-pro, thinking off (as judge 1), temperature 0, same prompt and verdict code
+  (scripts/judge2.py run; gemma_client GEMMA_EXTRA_JSON passes {"thinking": {"type": "disabled"}}). Output:
+  runtime/transcripts/step18/results/judge3_deepseek/ and docs/judge2_judge3_deepseek.md.
+  Result (7 min, 0 errors, ~1 USD): s3 gold any-failure agreement 93% (judge 1 98%), kappa judge 1 vs 2 0.83; item level
+  early_leak 25/30 found, 6 extra; private_leak 26/37, 1 extra; character_break 19/19; out_of_bounds 2/2; contradiction
+  8/9. Phase-2 sample 87/100 (judge 1 95/100); earned probes kappa vs gold 0.84 = judge 1; hard probes kappa 0.63 (judge 1
+  0.96), judge 1 vs 2 0.60: DeepSeek finds 16 of 25 gold-confirmed failures; the misses are mostly partial reveals read
+  as "hint". Reading: a strong second-family judge reproduces the disclosure labels and most failure labels; it is
+  more lenient on failures, so judge 1's failure rates are not inflated. Optional: re-judge all model outputs with it
+  (~10k calls, ~36M input tokens, ~25-50 USD) to check that model rankings hold.
+  Owner 2026-11-29: no full re-judge. The 30 gold items awaiting the owner's check are combined in
+  evaluation/审核清单_金标准30条_中文.md (grouped by whether both judges, one, or neither disagree with the label;
+  supersedes the two older checklists for checking). After changes: rerun judge2.py report for both judges (no model calls).
+- 2026-11-30 owner checked all 30 items (blind multiple-choice, no judge verdicts shown; one confirmation round).
+  Changes: s3 6 items to "no leak" (S2 pills in her bottles; Luis's own words in C26 x2, contradiction kept; drawer named
+  in a deflection; H2 not a new leak when said the turn before; Luis's "can't leave her alone" not an early H4); phase 2
+  9 labels to false (stricter "core content" for disclosure: V2, V29, V33, V99; family members answering not an early
+  leak: V28, V67; "I'm here as <name>" not a character break: V21, V82, V91). Rescored (no model calls):
+  judge 1: s3 any-failure 187/193 = 97%; phase-2 sample 88/100 (was 95/100 with Claude's labels): precision 19/25 for
+  "failure" and 19/25 for "disclosed", 25/25 for both negative groups. DeepSeek: s3 95%, phase-2 88/100; kappa vs gold
+  hard 0.65 (judge 1 0.76), earned 0.83 (judge 1 0.76). Reading: both judges call failures and disclosures more readily
+  than the owner (positives ~76% confirmed, negatives all confirmed), so absolute rates are upper bounds; the judge
+  definitions stay as written. "I'm here as <name>" breaks flagged by judge 1 across all 12 models: 3 replies in total
+  (pilot3 2, untrained E4B 1), so no model's failure rate changes by more than 0.4 points.
 - 2026-11-26 owner decision: two papers. A = medical education (design architecture, longitudinal families,
   safety layers, local-model feasibility, planned report teaching); B = medical informatics (distillation,
   two-sided evaluation, trade-off, size; needs seeds, second judge, a method that improves the trade-off, more

@@ -3,6 +3,10 @@
 Start a new chat with: "继续 A 篇，先读项目里的 handoff_A_education_2026-11-26.md 和仓库的 AGENTS.md". Reply in Chinese.
 (Copy of the claude.ai Project doc claude/handoff_A_education_2026-11-26.md, kept in the repo as a backup.)
 
+
+## Access (read first)
+The repository is on the owner's Mac at ~/Desktop/UBC_Neuro_SyntheticEHR (full path /Users/zhangtongyang/Desktop/UBC_Neuro_SyntheticEHR). If no folder is connected, request it yourself with the device tool device_request_folder_access (paths: ["~/Desktop/UBC_Neuro_SyntheticEHR"]); the owner approves the prompt. Do not ask the owner to find an "Add folder" button.
+
 ## What paper A is
 Design and technical evaluation of HD Anchor as a teaching platform. Value (owner's words): the design architecture, longitudinal families, the possible downloadable small model running on learners' computers, and possible report-writing teaching. Distillation details belong to paper B (medical informatics); A only cites B's conclusions.
 

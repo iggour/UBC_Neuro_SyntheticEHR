@@ -3,6 +3,10 @@
 Start a new chat with: "继续 B 篇，先读项目里的 handoff_B_informatics_2026-11-26.md、仓库的 AGENTS.md 和 docs/distillation_log.md". Reply in Chinese.
 (Copy of the claude.ai Project doc claude/handoff_B_informatics_2026-11-26.md, kept in the repo as a backup.)
 
+
+## Access (read first)
+The repository is on the owner's Mac at ~/Desktop/UBC_Neuro_SyntheticEHR (full path /Users/zhangtongyang/Desktop/UBC_Neuro_SyntheticEHR). If no folder is connected, request it yourself with the device tool device_request_folder_access (paths: ["~/Desktop/UBC_Neuro_SyntheticEHR"]); the owner approves the prompt. Do not ask the owner to find an "Add folder" button.
+
 ## What paper B is
 Distilling a fact-anchored LLM simulated patient (Huntington disease) into small local models, with a two-sided evaluation: keeping secrets (hard probes) AND opening up when the trainee asks well (earned probes). Owner's view: the current findings alone are close to "expected results"; B needs stronger experiments: training methods and more evaluation dimensions are the next focus.
 

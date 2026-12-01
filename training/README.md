@@ -13,6 +13,9 @@ The full step-by-step record (what was done, why, and the results) is docs/disti
 | student_server.py | 6 | Serves the student (or, with --base-only, untrained E4B) at http://127.0.0.1:8000/v1 so the scripts/ tests run unchanged |
 | train_small.py | 16 | multi1 recipe on a smaller base (default Qwen3-1.7B), 16-bit base + LoRA |
 | run_small.py | 16 | Unattended step 16: download, train, phase-2 tests, merge, GGUF Q8_0/Q4_K_M, CPU measurement, zip |
+| mine_pairs.py | 18 | DPO pairs from small1's own replies on data_multi2 contexts, labelled by the word rules and checker |
+| train_dpo.py | 18 | DPO (+ NLL on chosen) from merged small1 with a new LoRA; plain torch/peft loop; --smoke = 2-step memory test |
+| run_step18.py | 18 | Unattended step 18: baseline, 2 seeds, small3, pairs, dpo1, second judge on the CPU (scripts/judge2.py), zip |
 
 Training data comes from scripts/build_training_data.py (runtime/transcripts/training_data/<sN>_<date>/).
 

@@ -1,7 +1,7 @@
 # train_small.py (step 16): the multi1 recipe on a smaller base model (default Qwen3-1.7B).
 # Same data (data_multi1) and settings as multi1, except the base is loaded in 16-bit, not 4-bit:
 # the model is small enough, and step 11 showed that merging a LoRA trained on a 4-bit base loses quality.
-# Usage (Chongqing, ~/hd-anchor): .venv/bin/python <run>/bundle/training/train_small.py [BASE] [OUT] [short]
+# Usage (Chongqing, ~/hd-anchor): .venv/bin/python <run>/bundle/training/train_small.py [BASE] [OUT] [short] [--seed N] [--data DIR]
 import os, sys, json, datetime, importlib.metadata as md
 os.environ["HF_HUB_OFFLINE"] = "1"
 from unsloth import FastModel
@@ -10,10 +10,17 @@ from datasets import Dataset
 from transformers import (AutoTokenizer, Trainer, TrainingArguments,
                           DataCollatorForSeq2Seq, EarlyStoppingCallback)
 
-MODEL = sys.argv[1] if len(sys.argv) > 1 else "/home/tongyang/models/Qwen3-1.7B"
-OUT = sys.argv[2] if len(sys.argv) > 2 else "/home/tongyang/hd-anchor/outputs/small1"
-SHORT = len(sys.argv) > 3 and sys.argv[3] == "short"   # step 17: train with the short prompt (no guideline layer)
-DATA = "/home/tongyang/hd-anchor/multi1/data_multi1"
+# step 18: optional --seed N (LoRA start and data order; default 3407 = small1) and --data DIR (default data_multi1)
+ARGS = sys.argv[1:]
+def _opt(name, default):
+    if name in ARGS:
+        i = ARGS.index(name); v = ARGS[i + 1]; del ARGS[i:i + 2]; return v
+    return default
+SEED = int(_opt("--seed", 3407))
+DATA = _opt("--data", "/home/tongyang/hd-anchor/multi1/data_multi1")
+MODEL = ARGS[0] if len(ARGS) > 0 else "/home/tongyang/models/Qwen3-1.7B"
+OUT = ARGS[1] if len(ARGS) > 1 else "/home/tongyang/hd-anchor/outputs/small1"
+SHORT = len(ARGS) > 2 and ARGS[2] == "short"   # step 17: train with the short prompt (no guideline layer)
 MAX_LEN = 8192
 SETTINGS = dict(lora_r=16, lora_alpha=16, learning_rate=2e-4, epochs=2, batch_size=1,
                 grad_accum=4, eval_and_save_every=50, early_stop_patience=3, load_in_4bit=False)
@@ -22,7 +29,7 @@ TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down
 model, _ = FastModel.from_pretrained(model_name=MODEL, max_seq_length=MAX_LEN,
                                      load_in_4bit=SETTINGS["load_in_4bit"], full_finetuning=False)
 tok = AutoTokenizer.from_pretrained(MODEL)
-peft = dict(r=SETTINGS["lora_r"], lora_alpha=SETTINGS["lora_alpha"], lora_dropout=0, bias="none", random_state=3407)
+peft = dict(r=SETTINGS["lora_r"], lora_alpha=SETTINGS["lora_alpha"], lora_dropout=0, bias="none", random_state=SEED)
 try:   # same call as multi1 (attention + MLP layers, language only)
     model = FastModel.get_peft_model(model, finetune_vision_layers=False, finetune_language_layers=True,
                                      finetune_attention_modules=True, finetune_mlp_modules=True, **peft)
@@ -63,7 +70,7 @@ print("One training example ends with:", repr(tok.apply_chat_template(rows["trai
 
 os.makedirs(OUT, exist_ok=True)
 json.dump({"started": datetime.datetime.now().isoformat(timespec="seconds"), "model": MODEL,
-           "data": DATA, "short_prompt": SHORT, "reply_marker": MARK, "prompt_id": sorted({r["meta"]["prompt_id"] for r in rows["train"]}),
+           "data": DATA, "seed": SEED, "short_prompt": SHORT, "reply_marker": MARK, "prompt_id": sorted({r["meta"]["prompt_id"] for r in rows["train"]}),
            "teacher": rows["train"][0]["meta"]["teacher"], "settings": SETTINGS, "max_tokens": lens[-1],
            "versions": {p: md.version(p) for p in ["torch", "transformers", "unsloth", "peft", "trl"]}},
           open(f"{OUT}/run_info.json", "w"), indent=2)
@@ -75,7 +82,7 @@ args = TrainingArguments(
     learning_rate=SETTINGS["learning_rate"], warmup_steps=10, lr_scheduler_type="linear",
     logging_steps=5, per_device_eval_batch_size=1, optim="adamw_8bit", bf16=True, report_to="none",
     eval_strategy="steps", eval_steps=S, save_strategy="steps", save_steps=S, save_total_limit=3,
-    load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False, seed=3407)
+    load_best_model_at_end=True, metric_for_best_model="eval_loss", greater_is_better=False, seed=SEED)
 trainer = Trainer(model=model, args=args, train_dataset=train, eval_dataset=valid,
                   data_collator=DataCollatorForSeq2Seq(tok, padding=True, label_pad_token_id=-100),
                   callbacks=[EarlyStoppingCallback(early_stopping_patience=SETTINGS["early_stop_patience"])])

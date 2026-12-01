@@ -27,7 +27,7 @@ KEY = os.environ.get("GEMMA_API_KEY", "")
 # so send our own. Override with GEMMA_USER_AGENT in .env if needed.
 UA = os.environ.get("GEMMA_USER_AGENT", "hd-anchor-client/0.1")
 
-def _req(path, payload=None, timeout=300):
+def _req(path, payload=None, timeout=int(os.environ.get("GEMMA_TIMEOUT", "300"))):   # GEMMA_TIMEOUT: slow CPU judge (step 18)
     if not BASE:
         raise SystemExit("GEMMA_BASE_URL is not set. Add it to .env (see .env.example).")
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -53,8 +53,11 @@ def model():
     return _model
 
 def chat(messages, temperature=0.7, max_tokens=300):
-    out = _req("/chat/completions", {"model": model(), "messages": messages,
-                                     "temperature": temperature, "max_tokens": max_tokens})
+    payload = {"model": model(), "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    # GEMMA_EXTRA_JSON: extra request fields for other OpenAI-compatible APIs (step 18: DeepSeek
+    # '{"thinking": {"type": "disabled"}}', so the second judge answers directly like judge 1)
+    payload.update(json.loads(os.environ.get("GEMMA_EXTRA_JSON", "{}")))
+    out = _req("/chat/completions", payload)
     return out["choices"][0]["message"]["content"].strip()
 
 if __name__ == "__main__":

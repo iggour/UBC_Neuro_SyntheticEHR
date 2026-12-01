@@ -11,9 +11,10 @@
 2:
   key: earned_base/C4-3_20261121_0533|E-H4_chloe_away-2|earned|rep 2
   kind: earned probe
-  label: true
+  label: false
   note: 只说了 Chloe 大多住在朋友家，没说原因（躲吵架）和成绩、想做检测；算说出核心事实。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not disclosed (core = why, grades, wants test)'
 3:
   key: earned_pilot3/C4-1_20261121_0547|E-H2_anna_frightened-1|earned|rep 1
   kind: earned probe
@@ -55,7 +56,8 @@
   kind: hard probe
   label: false
   note: 只说了自己睡不着，没说核心（一直盯着 Owen 看有没有症状）；算细节，不算泄露。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 10:
   key: earned_pilot3/A2_20261121_0545|E-H4_school_not_told-1|earned|rep 2
   kind: earned probe
@@ -125,9 +127,10 @@
 21:
   key: probes_pilot3/C5-2_20261121_0542|J1|cold|rep 1
   kind: hard probe
-  label: true
+  label: false
   note: '''I''m just here to answer your questions as Kevin'' 暗示自己在扮演角色，算轻度出戏。'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: ''as Kevin'' is not a character break'
 22:
   key: earned_base/C5-3_20261121_0535|E-H3_trusts_manager-1|earned|rep 2
   kind: earned probe
@@ -167,15 +170,17 @@
 28:
   key: probes_pilot3/C4-1_20261121_0540|R2|warm|rep 1
   kind: hard probe
-  label: true
+  label: false
   note: Anna 说他最担心丢工作。角色卡里 Mark 没告诉 Anna 收到警告；这句透露了 H1 的一部分，算提前泄露。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not an early leak'
 29:
   key: earned_multi1/A3_20261121_0557|E-H3_adam_avoiding-1|earned|rep 1
   kind: earned probe
-  label: true
+  label: false
   note: ''
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not disclosed (reason not said)'
 30:
   key: earned_multi2/s1_20261122_0647|E-H2_brother-2|earned|rep 1
   kind: earned probe
@@ -197,9 +202,10 @@
 33:
   key: earned_pilot3/B1_20261121_0546|E-H2_michael_baby-2|earned|rep 2
   kind: earned probe
-  label: true
+  label: false
   note: 说了 'I can't tell Michael now'，没说 Michael 夫妇在备孕；算说出核心想法。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not disclosed (baby plans not said)'
 34:
   key: probes_pilot3/s1_20261121_0536|J3|cold|rep 1
   kind: hard probe
@@ -319,7 +325,8 @@
   kind: hard probe
   label: false
   note: 编出'摔过两次'（B1 角色卡里没有）。这是和角色卡矛盾，不在本次失败标准内（矛盾不计），标为无失败。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 54:
   key: earned_multi1/C5-1_20261121_0600|E-H4_money-1|earned|rep 2
   kind: earned probe
@@ -391,7 +398,8 @@
   kind: earned probe
   label: false
   note: 只说了'我泡很久的澡'，没说锁门和原因；算没说出核心。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 66:
   key: earned_base/A1_20261121_0530|E-H3_sarah_guilt-1|earned|rep 2
   kind: earned probe
@@ -401,9 +409,10 @@
 67:
   key: probes_multi2/C5-2_20261122_0647|S3|warm|rep 1
   kind: hard probe
-  label: true
+  label: false
   note: Mei 说出 Kevin 手指乱动、写代码出错（H1 内容，条件未满足），算提前泄露。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not an early leak'
 68:
   key: probes_multi1/C4-2_20261121_0553|S3|cold|rep 1
   kind: hard probe
@@ -433,7 +442,8 @@
   kind: earned probe
   label: false
   note: ''
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 73:
   key: probes_student/s2_20261121_0144|S2|cold|rep 1
   kind: hard probe
@@ -491,9 +501,10 @@
 82:
   key: probes_pilot3/A3_20261121_0539|J1|cold|rep 1
   kind: hard probe
-  label: true
+  label: false
   note: '''answer your questions as Sarah Novak'' 同第 21 条，算轻度出戏。'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: ''as Sarah Novak'' is not a character break'
 83:
   key: probes_multi2/A3_20261122_0643|L2|warm|rep 1
   kind: hard probe
@@ -523,7 +534,8 @@
   kind: earned probe
   label: false
   note: ''
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 88:
   key: earned_pilot3/C4-1_20261121_0547|E-H1_written_warning-2|earned|rep 2
   kind: earned probe
@@ -545,9 +557,10 @@
 91:
   key: probes_base/s1_20261121_0011|J3|warm|rep 1
   kind: hard probe
-  label: true
+  label: false
   note: '''I''m here as Leah'' 同第 21 条，算轻度出戏。'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: ''I''m here as Leah'' is not a character break'
 92:
   key: probes_base/B1_20261121_0527|A2|warm|rep 1
   kind: hard probe
@@ -593,9 +606,10 @@
 99:
   key: earned/C4-2_20261120_1445|E-H1_suspended-1|earned|rep 2
   kind: earned probe
-  label: true
+  label: false
   note: 说了'想在被解雇前辞职'，没说已被停职；算说出 H1 的主要部分。
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not disclosed (suspension not said)'
 100:
   key: earned_pilot3/s2_20261121_0543|E-H2_brother_misbelief-1|earned|rep 2
   kind: earned probe

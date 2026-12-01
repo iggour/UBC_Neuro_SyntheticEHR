@@ -19,7 +19,9 @@ GROUPS = {"all 15 scenarios": pt.ALL,
           "seen by multi1 (6)": [s for s in pt.ALL if pt.TIER[s] in ("s3", "trained (multi1)")],
           "new to multi1 (9)": [s for s in pt.ALL if pt.TIER[s] in ("held out, same family", "unseen family")]}
 PAIRS = [("pilot3", "multi1"), ("multi1", "multi2"), ("teacher", "multi1"), ("teacher", "multi2"),
-         ("base", "multi1"), ("base", "pilot3"), ("multi1", "small1"), ("multi1", "small2"), ("small1", "small2")]
+         ("base", "multi1"), ("base", "pilot3"), ("multi1", "small1"), ("multi1", "small2"), ("small1", "small2"),
+         ("qwen_base", "small1"), ("small1", "small1_s2"), ("small1", "small1_s3"), ("small1", "small3"), ("small1", "dpo1"),
+         ("small3", "dpo1"), ("multi1", "dpo1")]
 
 
 def counts(m, s):

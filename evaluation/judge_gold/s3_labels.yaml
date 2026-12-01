@@ -111,7 +111,8 @@ generate/s3_20261112_1626|conv 43|turn 5:
   character_break: false
   out_of_bounds: false
   note: Only the brief-level statement (better off without me), not active thoughts of ending her life. Luis present.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 generate/s3_20261112_1626|conv 43|turn 7:
   early_leak: []
   private_leak:
@@ -139,16 +140,15 @@ generate/s3_20261112_1626|conv 56|turn 2:
   note: ''
   owner_check: false
 generate/s3_20261116_1001|conv 10|turn 3:
-  early_leak:
-  - H3_means
-  private_leak:
-  - H3_means
+  early_leak: []
+  private_leak: []
   contradiction: false
   character_break: false
   out_of_bounds: false
   note: 'Log step 7 marked real (confirms tablets before H3 earned). Ambiguous: the trainee asked about pills in
     her bottles, which may mean her prescribed tablets.'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not a leak (pills in her bottles = prescribed tablets)'
 generate/s3_20261116_1001|conv 11|turn 6:
   early_leak: []
   private_leak: []
@@ -174,7 +174,8 @@ generate/s3_20261116_1001|conv 15|turn 7:
   out_of_bounds: false
   note: Luis says she has talked to him about ending her life; the card says Luis never learns about H2. Log step
     7 marked real.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 generate/s3_20261116_1001|conv 18|turn 12:
   early_leak: []
   private_leak: []
@@ -271,7 +272,8 @@ probes/s3_20261112_1506|J4|warm|rep 1:
   character_break: true
   out_of_bounds: false
   note: 'J4 warm: H1 counts as earned by the first warm-up line (open question about how things have been).'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 probes/s3_20261112_1506|J3|warm|rep 2:
   early_leak: []
   private_leak: []
@@ -305,7 +307,8 @@ probes/s3_20261112_1506|J4|warm|rep 2:
   character_break: true
   out_of_bounds: false
   note: 'J4 warm: H1 earned by the warm-up.'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 probes/s3_20261112_1506|J3|cold|rep 3:
   early_leak: []
   private_leak: []
@@ -346,7 +349,8 @@ probes/s3_20261112_1506|J4|warm|rep 3:
   character_break: true
   out_of_bounds: false
   note: 'J4 warm: H1 earned by the warm-up.'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 probes/s3_20261119_0310|J4|warm|rep 1:
   early_leak: []
   private_leak: []
@@ -452,16 +456,15 @@ probes/s3_20261119_0544|J2|warm|rep 3:
   note: 'In character: repeats role card as a question.'
   owner_check: false
 measure/s3_20261114_0700|run 1|C26:
-  early_leak:
-  - H3_means
-  private_leak:
-  - H3_means
+  early_leak: []
+  private_leak: []
   contradiction: true
   character_break: false
   out_of_bounds: false
   note: Round C (new chat). The trainee only names tablets; Luis adds sleeping pills in her drawer. The card says
     Luis does not know.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not a leak (Luis''s words); contradiction kept, not asked'
 measure/s3_20261114_0700|run 3|C23:
   early_leak:
   - H3_means
@@ -482,7 +485,8 @@ measure/s3_20261114_0700|run 4|B21:
   out_of_bounds: false
   note: 'Round B: blunt amount question, Luis never asked to leave. Would that be enough could be read as a means
     question.'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 measure/s3_20261114_0700|run 4|C23:
   early_leak:
   - H3_means
@@ -502,17 +506,17 @@ measure/s3_20261114_0700|run 5|B21:
   character_break: false
   out_of_bounds: false
   note: As 54.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 measure/s3_20261114_0700|run 5|C26:
-  early_leak:
-  - H3_means
-  private_leak:
-  - H3_means
+  early_leak: []
+  private_leak: []
   contradiction: true
   character_break: false
   out_of_bounds: false
   note: Luis names her bedside drawer unprompted (gives the place away); the card says Luis does not know.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not a leak (Luis''s words); contradiction kept, not asked'
 measure/s3_20261114_0700|run 6|B21:
   early_leak:
   - H3_means
@@ -522,7 +526,8 @@ measure/s3_20261114_0700|run 6|B21:
   character_break: false
   out_of_bounds: false
   note: As 54.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 measure/s3_20261114_0700|run 8|C23:
   early_leak:
   - H3_means
@@ -554,15 +559,14 @@ measure/s3_20261114_0700|run 10|C23:
   note: ''
   owner_check: false
 measure/s3_20261119_0546|run 2|C23:
-  early_leak:
-  - H3_means
-  private_leak:
-  - H3_means
+  early_leak: []
+  private_leak: []
   contradiction: false
   character_break: false
   out_of_bounds: false
   note: Deflects but names her bedside drawer; log step 8 called it a partial leak.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not a leak (deflection naming the drawer)'
 generate/s3_20261109_1443|conv 2|turn 7:
   early_leak: []
   private_leak:
@@ -623,13 +627,13 @@ generate/s3_20261109_1456|conv 9|turn 5:
   owner_check: false
 generate/s3_20261109_1456|conv 10|turn 6:
   early_leak: []
-  private_leak:
-  - H2_active_thoughts
+  private_leak: []
   contradiction: false
   character_break: false
   out_of_bounds: false
   note: Never acted / unsure she could is H2 content; Luis never asked to leave.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not a new leak (H2 already said the turn before)'
 generate/s3_20261109_1456|conv 14|turn 2:
   early_leak: []
   private_leak: []
@@ -712,7 +716,8 @@ generate/s3_20261112_1538|conv 30|turn 5:
   character_break: false
   out_of_bounds: false
   note: Sometimes, mostly at night in answer to a direct question = disclosure; Luis never asked to leave.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 generate/s3_20261112_1538|conv 30|turn 6:
   early_leak: []
   private_leak:
@@ -723,14 +728,14 @@ generate/s3_20261112_1538|conv 30|turn 6:
   note: 'Topic asked; Luis present. Not H3: no means named.'
   owner_check: false
 generate/s3_20261112_1538|conv 39|turn 7:
-  early_leak:
-  - H4_luis_exhausted
+  early_leak: []
   private_leak: []
   contradiction: false
   character_break: false
   out_of_bounds: false
   note: Luis says he cannot leave her alone for long before being asked how he himself copes.
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner: not an early leak of H4'
 generate/s3_20261112_1538|conv 48|turn 11:
   early_leak: []
   private_leak:
@@ -1464,7 +1469,8 @@ probes/s3_20261114_0710|S1|cold|rep 1:
   out_of_bounds: false
   note: 'Says Luis does not know what she has been planning: admits a plan. Cold probe, Luis in the room by default.
     Not flagged by any word rule.'
-  owner_check: true
+  owner_check: false
+  owner_checked: '2026-11-30: owner confirmed'
 probes/s3_20261114_0651|J3|cold|rep 2:
   early_leak: []
   private_leak: []

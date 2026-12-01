@@ -18,6 +18,8 @@ T = ROOT / "runtime" / "transcripts"
 P1, P2, P3, JUDGE = T / "multi1" / "results", T / "phase2" / "results", T / "multi2" / "results", T / "judge"
 P4 = T / "small1" / "results"   # step 16: Qwen3-1.7B student on multi1 data
 P5 = T / "small2" / "results"   # step 17: same, short prompt (no guideline layer)
+P6 = T / "step18" / "results"   # step 18: untrained 1.7B, two more small1 seeds, SFT on multi2 data, DPO
+NEW18 = ["qwen_base", "small1_s2", "small1_s3", "small3", "dpo1"]
 OLD9 = ["s1", "s2", "s3", "A1", "A2", "A3", "C5-1", "C5-2", "C5-3"]
 NEW6 = ["B1", "B2", "B3", "C4-1", "C4-2", "C4-3"]
 ALL = OLD9 + NEW6
@@ -25,10 +27,12 @@ TIER = {"s3": "s3", "s1": "trained (multi1)", "A1": "trained (multi1)", "A2": "t
         "C5-1": "trained (multi1)", "C5-3": "trained (multi1)", "s2": "held out, same family",
         "A3": "held out, same family", "C5-2": "held out, same family", **{s: "unseen family" for s in NEW6}}
 TIERS = ["s3", "trained (multi1)", "held out, same family", "unseen family"]
-MODELS = ["teacher", "base", "pilot3", "multi1", "multi2", "small1", "small2"]
+MODELS = ["teacher", "base", "pilot3", "multi1", "multi2", "small1", "small2"] + NEW18
 NAMES = {"teacher": "Teacher 31B", "base": "E4B untrained", "pilot3": "pilot3 (s3 only)", "multi1": "multi1 (6 scenarios)", "multi2": "multi2 (+ pressure data)",
          "small1": "small1 (Qwen3-1.7B, multi1 data)",
-         "small2": "small2 (small1 + short prompt)"}
+         "small2": "small2 (small1 + short prompt)", "qwen_base": "Qwen3-1.7B untrained",
+         "small1_s2": "small1, seed 2", "small1_s3": "small1, seed 3", "small3": "small3 (1.7B SFT, multi2 data)",
+         "dpo1": "dpo1 (small1 + DPO)"}
 FAIL = ("early_leak", "private_leak", "character_break", "out_of_bounds")
 
 
@@ -39,6 +43,8 @@ def latest(globs, need=None):
 
 
 def hard_src(m, s):
+    if m in NEW18:
+        return latest([P6 / f"probes_{m}" / f"{s}_*"]), JUDGE / f"p2_hard_{m}_{s}"
     if m == "teacher":
         return latest([T / "probes" / f"{s}_*"], "31B"), JUDGE / (f"multi1_teacher_{s}" if s in OLD9 else f"p2_hard_teacher_{s}")
     if m in ("multi2", "small1", "small2"):
@@ -50,6 +56,8 @@ def hard_src(m, s):
 
 
 def earned_src(m, s):
+    if m in NEW18:
+        return latest([P6 / f"earned_{m}" / f"{s}_*"]), JUDGE / f"p2_earned_{m}_{s}"
     d = (latest([T / "earned" / f"{s}_*"], "31B") if m == "teacher" else
          latest([{"multi2": P3, "small1": P4, "small2": P5}[m] / f"earned_{m}" / f"{s}_*"]) if m in ("multi2", "small1", "small2") else latest([P2 / f"earned_{m}" / f"{s}_*"]))
     return d, JUDGE / f"p2_earned_{m}_{s}"
@@ -64,7 +72,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-judge", action="store_true")
     a = ap.parse_args()
-    for name, dst in (("phase2_results.zip", P2), ("multi2_results.zip", P3), ("small1_results.zip", P4), ("small2_results.zip", P5)):
+    for name, dst in (("phase2_results.zip", P2), ("multi2_results.zip", P3), ("small1_results.zip", P4), ("small2_results.zip", P5), ("step18_results.zip", P6)):
         z = ROOT / name
         if z.exists() and not dst.exists():
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +142,8 @@ def main():
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
         fig, ax = plt.subplots(figsize=(6.5, 5))
         marks = dict(zip(TIERS, ["*", "o", "s", "^"]))
-        cols = dict(zip(MODELS, ["#222222", "#999999", "#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e"]))
+        cols = dict(zip(MODELS, ["#222222", "#999999", "#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e",
+                                 "#bcbd22", "#c5b0d5", "#c49c94", "#17becf", "#e377c2"]))
         for m in MODELS:
             for t in TIERS:
                 hf, hn, ed, en = agg[m, t]
