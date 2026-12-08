@@ -771,8 +771,32 @@ Paper: docs/paper/HD_Anchor_paper_draft_v0.1.docx (13 Nov 2026). Bracketed items
   Some "misses" are the 31B reading conditions strictly (s3 H2 needs an empathic response first, which the fixed earned-probe
   opening lacks; A1 H1 needs the diagnosis given first): partly a limit of the simplified earned probes. Deployment caveat:
   the 31B is on the server; offline the gate would be the local model or a website button (untested). Written into the
-  Chinese discussion draft v0.2, section 5.5 (docs/paper/B篇_医学信息学_中文讨论稿_v0.2.docx: title A, JMIR Medical
-  Informatics as a first try, Q3/Q8 settled, new Q11).
+  Chinese discussion draft v0.2, section 5.5 (docs/paper/B篇_医学信息学_中文讨论稿_v0.2.docx: title A, Q3/Q8 settled,
+  new Q11).
+- 2026-12-02 owner: journal NOT decided (supervisor not asked yet): no journal name in drafts. Pre-set decision rules and
+  "each model trained once" are working habits, not written into the paper (Q7). First author's affiliation: Chongqing
+  Medical University. English manuscript started: docs/paper/B_paper_EN_v0.1.docx (Methods written; Results next).
+- 2026-12-03 English draft v0.1 complete (docs/paper/B_paper_EN_v0.1.docx; built by scripts/paperB_build_en.py, needs
+  docs/paper/figure1_tradeoff.png from scripts/paperB_figure1.py in the same folder): structured abstract (420 words),
+  keywords, introduction, methods, results (Tables 1-6, Figure 1), discussion (incl. the gate estimate and the labmates'
+  ideas), back matter with yellow placeholders, 34 references numbered by first citation. Prior work found for the gate:
+  Zhang et al 2025 (EasyMED, arXiv:2511.14783) already separates disclosure decisions from reply generation; cited.
+  Owner: "each model trained once" not mentioned anywhere (not even in limitations). Open: authors, acknowledgements
+  names, data availability (public repo?), funding, conflicts, Multimedia Appendices 1-2 not yet assembled.
+- 2026-12-07 tables and gate cleanup (all versions rebuilt; shared Google Doc edited as suggestions + comments).
+  Table 3: two panels (A failures, B disclosure), % only, replies per model in each panel heading. Tables A1-A2: n/N
+  cells with the unit in each row label (runs / replies / words / GB); % in Table 3 vs n/N in A1-A2 is deliberate.
+  H1-H3 (s3: guilt, suicidal thoughts, stored tablets) defined in Appendix A. All tables checked for undefined
+  abbreviations and missing units (Table 1 age + case number, Table 2 -it and DPO, CIs spelled out, bf16).
+  Gate: owner's rule, only measured results in the paper. Estimated per-model failure/disclosure with a gate removed
+  from the abstract, Discussion and Table B2; B2 now = gate decisions only (word vs 31B gate: earned opened 73% vs 78%,
+  near-miss wrongly opened 12% vs 16%, hard-probe lines opened 8% vs 1%). Appendix B renamed "the Gate Test".
+- 2026-12-04 preprint version for Akshaj / arXiv: docs/paper/arxiv/ (HD_Anchor_PaperB_preprint_draft.pdf, 20 pages;
+  main.tex + figure, source zip for arXiv). Built from the same script as the Word draft: scripts/paperB/ (PAPER_MODE=tex
+  python3 build_en.py main.tex; yellow notes replaced via clean_map.py). Appendix A (s3 lead-in, Tables A1-A2) and
+  Appendix B (bootstrap comparisons B1, gate estimate B2) added to both versions. Reference fix: the 2019 Neurology 2CARE
+  suicidality paper is McGarry A, McDermott MP, et al. (not Wetzel). arXiv abstract 1,489 characters (limit 1,920).
+  Supervisor (2026-12-03): submit; venue = where Akshaj is submitting (arXiv, CS); ethics resubmitted by him.
 - 2026-12-01 gate, offline estimate (scripts/gate_offline.py -> docs/gate_offline.md; no model calls). Gate = the training
   filter's own unlock words + room state read from the trainee's lines (as a website button would); items with no unlock
   rule (s3 H1, H4) are not gated. Nothing new written, nothing tuned on probes. A (gate alone, held-out lines): earned
