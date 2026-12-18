@@ -70,6 +70,17 @@ a.btn{display:inline-block;text-decoration:none}.gaterow{display:flex;flex-direc
 .withheld{font-size:.8rem;color:var(--warn);margin:4px 0}.typing{font-size:.86rem;color:var(--mute);margin:6px 0}
 code{font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 4px;word-break:break-all}
 @media print{.tabs,.no-print,#gate,.bar:not(.notice){display:none!important}body{background:#fff}}
+
+/* survey mode: shown only to visitors who arrive from the study survey */
+#svbar{position:sticky;top:0;z-index:20;background:#eef4fb;border:2px solid var(--acc);border-radius:12px;padding:10px 14px;margin:8px 0 14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#svbar .flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:600;margin:6px 0}
+#svbar .flow span{padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+#svbar .flow span.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#svbar .flow i{font-style:normal;color:var(--mute)}
+#svbar .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn.big{font-size:1.05rem;padding:10px 18px;font-weight:600}
+body.survey .steps button{font-size:1.08rem;padding:12px 14px;font-weight:600}
+#svdone{margin:18px 0;text-align:center}
 </style></head><body>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateh"><div>
 <h2 id="gateh" style="margin-top:0">For healthcare professionals and students</h2>
@@ -121,9 +132,9 @@ function picker(sel,fn){var h="";
   h+='<h3 class="grp">Case '+c.n+': '+esc(c.name)+(c.draft?' <span class="chip draft">Draft – not yet reviewed</span>':'')+'</h3><div class="grid">'+idx.map(function(i,k){return btn(i,'Scenario '+(k+1))}).join("")+'</div>'});
  return h}
 function clin(){var s=D.scenarios[st.sc],h;
- if(st.view==="list"){document.getElementById("clin").innerHTML='<h2>Choose a conversation</h2>'+picker(-1,"pickSc");document.querySelector(".wrap").classList.remove("wide");return}
+ if(st.view==="list"){document.getElementById("clin").innerHTML=svBar()+'<h2>Choose a conversation</h2>'+picker(-1,"pickSc");document.querySelector(".wrap").classList.remove("wide");return}
  var cs=D.cases.filter(function(c){return c.n===s["case"]})[0];
- h='<div class="no-print" style="margin:.4rem 0"><button class="btn" onclick="toList()">&larr; All conversations</button></div>'+
+ h=svBar()+'<div class="no-print" style="margin:.4rem 0"><button class="btn" onclick="toList()">&larr; All conversations</button></div>'+
   '<p class="note" style="margin:.6rem 0 0">'+(cs?'Case '+cs.n+': '+esc(cs.name):'')+'</p><h2 style="margin-top:.1rem">'+esc(s.topic)+'</h2><p class="sub">“'+esc(s.title)+'”'+(s.desc?' · '+esc(s.desc):'')+'</p>';
  var names=["1. Learn","2. Practise","3. Feedback"];
  if(s.draft)h+='<div class="bar">Draft – not yet reviewed. This case has not been clinically reviewed; content and sources may change.</div>';
@@ -141,6 +152,7 @@ function clin(){var s=D.scenarios[st.sc],h;
   if(shown){var n=s.checkpoints.filter(function(c){return t[c.id]}).length;
    h+='<h2>Your feedback: '+n+' of '+s.checkpoints.length+' steps</h2>'+s.checkpoints.map(function(c){var ok=!!t[c.id];return '<div class="fb '+(ok?'ok':'no')+'"><b>'+esc(c.name)+'.</b> '+esc(ok?c.met:c.missed)+' '+srcChips(c.src)+(c.card&&!ok?' <a class="chip" href="#card-'+c.card+'" onclick="step(0)">review the key facts</a>':'')+'</div>'}).join("");
    var hit=s.flags.filter(function(r){return f[r.id]});if(hit.length)h+='<h3>Things to avoid next time</h3>'+hit.map(function(r){return '<div class="fb no"><b>'+esc(r.name)+'.</b> '+esc(r.fb)+' '+srcChips(r.src)+'</div>'}).join("")}}
+ if(SURVEY&&st.step===2&&st.shown[s.id])h+=svDone();
  document.getElementById("clin").innerHTML=h;document.querySelector(".wrap").classList.toggle("wide",st.step===1)}
 
 function cardChip(id){var c=D.recordCards.filter(function(x){return x.id===id})[0];return c?'<a class="chip" href="#card-'+id+'" onclick="openCard(\''+id+'\')">'+esc(c.title)+'</a>':""}
@@ -158,7 +170,7 @@ function record(s){var R=D.records[s["case"]],now=R.filter(function(r){return r.
 function speak(l){var m=l.match(/^([A-Z][a-z]+):\s*(.*)$/);if(!m)return '<div class="stage">'+esc(l)+'</div>';return '<div class="line"><div class="who">'+esc(m[1])+'</div><div class="bub">'+esc(m[2])+'</div></div>'}
 function me(t){return '<div class="line me"><div class="who">You</div><div class="bub me">'+esc(t)+'</div></div>'}
 function practise(s){var key=s.id,gd=s.guided,mode=st.mode[key]||(gd?"g":"f"),h="";
- h+='<div class="mode"><button class="'+(mode==="g"?"on":"")+'" '+(gd?'':'disabled title="Coming soon for this scenario"')+' onclick="setMode(\'g\')">Guided: choose a response'+(gd?'':' (coming soon)')+'</button><button class="'+(mode==="f"?"on":"")+'" onclick="setMode(\'f\')">Free conversation</button></div>';
+ h+='<div class="mode"><button class="'+(mode==="g"?"on":"")+'" '+(gd?'':'disabled title="Coming soon for this scenario"')+' onclick="setMode(\'g\')">Guided: choose a response'+(gd?'':' (coming soon)')+'</button>'+(SURVEY&&gd?'':'<button class="'+(mode==="f"?"on":"")+'" onclick="setMode(\'f\')">Free conversation</button>')+'</div>';
  h+='<label class="toggle"><input type="checkbox" '+(st.hints?'checked':'')+' onchange="st.hints=this.checked;clin()"> Mentor hints</label>';
  if(mode==="f")return h+freeChat(s);
  var g=st.g[key]||(st.g[key]={i:0,tried:[],log:[],first:{},flags:{},done:false}),T=gd.turns,cps={};s.checkpoints.forEach(function(c){cps[c.id]=c});
@@ -370,5 +382,13 @@ function enter(){document.getElementById("gate").hidden=true;document.getElement
 document.getElementById("gatechk").onchange=function(){document.getElementById("gateok").disabled=!this.checked};
 document.getElementById("gateok").onclick=enter;
 try{if(sessionStorage.getItem("hdGate")==="1")enter()}catch(e){}
+var SURVEY=false;try{if(/qualtrics\.com/i.test(document.referrer))sessionStorage.setItem("hdSurvey","1");SURVEY=sessionStorage.getItem("hdSurvey")==="1"}catch(e){}
+if(SURVEY)document.body.classList.add("survey");
+function svBack(){try{window.close()}catch(e){}setTimeout(function(){var m=document.getElementById("svmsg");if(m)m.hidden=false},400)}
+function svBar(){if(!SURVEY)return "";var cur=st.view==="list"?-1:st.step,names=["1. Learn",(st.view!=="list"&&D.scenarios[st.sc].guided)?"2. Practise (guided)":"2. Practise","3. Feedback"];
+ return '<div id="svbar" class="no-print"><div class="top"><b>Study survey: work through each scenario in three steps, then go back to the survey.</b><button class="btn pri big" onclick="svBack()">Return to the survey</button></div>'+
+ '<div class="flow">'+names.map(function(n,i){return '<span class="'+(i===cur?'on':'')+'">'+n+'</span>'}).join('<i>&rarr;</i>')+'<i>&rarr;</i><span>Back to the survey</span></div>'+
+ '<p class="note" id="svmsg" hidden style="margin:4px 0 0">Your survey is still open in another tab of this browser. Switch to that tab to continue.</p></div>'}
+function svDone(){return '<div id="svdone" class="no-print"><button class="btn pri big" onclick="svBack()">Done &ndash; return to the survey</button><p class="note">Or choose another scenario with &larr; All conversations.</p></div>'}
 fromHash();clin();src();
 </script></body></html>
