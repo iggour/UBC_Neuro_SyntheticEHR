@@ -382,7 +382,7 @@ function enter(){document.getElementById("gate").hidden=true;document.getElement
 document.getElementById("gatechk").onchange=function(){document.getElementById("gateok").disabled=!this.checked};
 document.getElementById("gateok").onclick=enter;
 try{if(sessionStorage.getItem("hdGate")==="1")enter()}catch(e){}
-var SURVEY=false;try{if(/qualtrics\.com/i.test(document.referrer))sessionStorage.setItem("hdSurvey","1");SURVEY=sessionStorage.getItem("hdSurvey")==="1"}catch(e){}
+var SURVEY=false;try{if(/qualtrics\.com/i.test(document.referrer)||/[?&]from=survey\b/.test(location.search))sessionStorage.setItem("hdSurvey","1");SURVEY=sessionStorage.getItem("hdSurvey")==="1"}catch(e){}
 if(SURVEY)document.body.classList.add("survey");
 function svBack(){try{window.close()}catch(e){}setTimeout(function(){var m=document.getElementById("svmsg");if(m)m.hidden=false},400)}
 function svBar(){if(!SURVEY)return "";var cur=st.view==="list"?-1:st.step,names=["1. Learn",(st.view!=="list"&&D.scenarios[st.sc].guided)?"2. Practise (guided)":"2. Practise","3. Feedback"];
